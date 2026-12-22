@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+.env.*
+backend/.pgdata
+backend/.pgdata-test
+backend/uploads
+backend/backups
+frontend/dist
+*.log
+SRD*.docx
