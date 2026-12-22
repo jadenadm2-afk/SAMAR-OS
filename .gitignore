@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+backend/uploads/
+backend/backups/
+backend/.pgdata/
+backend/.pgdata-test/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

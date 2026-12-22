@@ -1,0 +1,180 @@
+:root {
+  --samar-dark-green: #1e5631;
+  --samar-green: #4e8b3a;
+  --samar-gold: #e3a92b;
+  --samar-bg: #f6f8f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--samar-bg);
+}
+
+.samar-logo-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  min-height: 64px;
+}
+
+.samar-logo-block img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 3px;
+  object-fit: contain;
+}
+
+.samar-logo-block .title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.samar-logo-block .subtitle {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.samar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 3px solid var(--samar-gold);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.samar-content {
+  padding: 20px;
+  min-height: calc(100vh - 64px);
+}
+
+@media (max-width: 768px) {
+  .samar-content {
+    padding: 12px;
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.page-header h2 {
+  margin: 0;
+  color: var(--samar-dark-green);
+  font-size: 20px;
+}
+
+.stat-card .ant-statistic-title {
+  font-weight: 600;
+}
+
+.stat-card {
+  border-top: 3px solid var(--samar-gold);
+  height: 100%;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e5631 0%, #2f7a45 55%, #e3a92b 140%);
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.login-logo {
+  display: block;
+  margin: 0 auto 8px;
+  max-width: 220px;
+  width: 100%;
+}
+
+.offline-banner {
+  background: var(--samar-gold);
+  color: #1f2a22;
+  text-align: center;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.confidential-banner {
+  border: 1px dashed #c0392b;
+  background: #fdf2f0;
+  color: #8e2a20;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.permission-matrix .ant-table-cell {
+  text-align: center;
+}
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.public-page {
+  min-height: 100vh;
+  background: var(--samar-bg);
+  padding: 24px 12px;
+}
+
+.public-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Print / PDF export */
+.print-root {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-root,
+  .print-root * {
+    visibility: visible;
+  }
+  .print-root {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+}

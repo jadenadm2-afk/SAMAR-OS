@@ -1,0 +1,29 @@
+{
+  "name": "samar-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SAMAR OS - Enterprise Management System for SAMAR Organization for Environment & Development",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,yellow \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "db:local": "npm run db:local -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:migrate:undo": "npm run db:migrate:undo -w backend",
+    "db:seed": "npm run db:seed -w backend",
+    "db:reset": "npm run db:reset -w backend",
+    "build": "npm run build -w frontend",
+    "test": "npm test -w backend",
+    "lint": "npm run lint -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
