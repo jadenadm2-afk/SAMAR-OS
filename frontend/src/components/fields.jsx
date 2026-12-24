@@ -114,9 +114,9 @@ export function FieldInput({ field, form, disabled }) {
     case 'tags':
       return <Select mode="tags" style={{ width: '100%' }} tokenSeparators={[',', '،']} {...common} />;
     case 'items':
-      return <ItemsEditor name={field.name} />;
+      return <ItemsEditor name={field.name} required={field.required} />;
     case 'schedule':
-      return <ScheduleEditor name={field.name} />;
+      return <ScheduleEditor name={field.name} required={field.required} />;
     case 'password':
       return <Input.Password autoComplete="new-password" {...common} />;
     case 'email':

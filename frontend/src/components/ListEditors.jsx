@@ -5,14 +5,17 @@ import { fmtMoney } from '../services/format';
 import LookupSelect from './LookupSelect';
 
 /** Editor for PR/PO line items stored as JSON: [{description, quantity, unit, unitPrice, inventoryItemId}] */
-export function ItemsEditor({ name = 'items' }) {
+export function ItemsEditor({ name = 'items', required = false }) {
   const { t } = useTranslation();
   const form = Form.useFormInstance();
   const items = Form.useWatch(name, form) || [];
   const total = items.reduce((s, i) => s + (Number(i && i.quantity) || 0) * (Number(i && i.unitPrice) || 0), 0);
+  const rules = required
+    ? [{ validator: async (_, list) => (!Array.isArray(list) || list.length < 1 ? Promise.reject(new Error(t('common.required'))) : undefined) }]
+    : undefined;
   return (
-    <Form.List name={name}>
-      {(fields, { add, remove }) => (
+    <Form.List name={name} rules={rules}>
+      {(fields, { add, remove }, { errors }) => (
         <div style={{ width: '100%' }}>
           {fields.map(({ key, name: idx, ...rest }) => (
             <Space key={key} align="start" wrap style={{ display: 'flex', marginBottom: 6 }}>
@@ -42,6 +45,7 @@ export function ItemsEditor({ name = 'items' }) {
               {t('common.total')}: {fmtMoney(total)}
             </strong>
           </Space>
+          <Form.ErrorList errors={errors} />
         </div>
       )}
     </Form.List>
@@ -68,11 +72,14 @@ export function ItemsView({ items, currency }) {
 }
 
 /** Editor for agreement reporting schedule [{title, dueDate, submitted}] */
-export function ScheduleEditor({ name = 'reportingSchedule' }) {
+export function ScheduleEditor({ name = 'reportingSchedule', required = false }) {
   const { t } = useTranslation();
+  const rules = required
+    ? [{ validator: async (_, list) => (!Array.isArray(list) || list.length < 1 ? Promise.reject(new Error(t('common.required'))) : undefined) }]
+    : undefined;
   return (
-    <Form.List name={name}>
-      {(fields, { add, remove }) => (
+    <Form.List name={name} rules={rules}>
+      {(fields, { add, remove }, { errors }) => (
         <div style={{ width: '100%' }}>
           {fields.map(({ key, name: idx, ...rest }) => (
             <Space key={key} align="start" wrap style={{ display: 'flex', marginBottom: 6 }}>
@@ -91,6 +98,7 @@ export function ScheduleEditor({ name = 'reportingSchedule' }) {
           <Button icon={<PlusOutlined />} onClick={() => add({ submitted: false })}>
             {t('common.addRow')}
           </Button>
+          <Form.ErrorList errors={errors} />
         </div>
       )}
     </Form.List>

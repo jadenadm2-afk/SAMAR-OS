@@ -88,7 +88,12 @@ export default function ResourcePage({ config, fixedParams, embedded, title: tit
   };
 
   const save = async () => {
-    const values = await form.validateFields();
+    let values;
+    try {
+      values = await form.validateFields();
+    } catch {
+      return;
+    }
     const isEdit = editing && editing.id;
     const payload = fromFormValues(formFields, values, isEdit);
     setSaving(true);
@@ -158,7 +163,12 @@ export default function ResourcePage({ config, fixedParams, embedded, title: tit
     return undefined;
   };
   const submitActionModal = async () => {
-    const values = await actionForm.validateFields();
+    let values;
+    try {
+      values = await actionForm.validateFields();
+    } catch {
+      return;
+    }
     const { action, record } = actionModal;
     let body = values;
     if (action.fields) body = fromFormValues(action.fields, values, false);
@@ -358,22 +368,29 @@ export default function ResourcePage({ config, fixedParams, embedded, title: tit
           <Row gutter={12}>
             {formFields.map((f) => {
               if (f.showIf && !f.showIf(form.getFieldsValue(true))) return null;
-              const full = ['textarea', 'items', 'schedule'].includes(f.type) || f.span === 24;
+              const isList = ['items', 'schedule'].includes(f.type);
+              const full = isList || f.type === 'textarea' || f.span === 24;
               return (
                 <Col key={f.name} xs={24} md={full ? 24 : f.span || 12}>
-                  <Form.Item
-                    name={f.name}
-                    label={t(f.label || `f.${f.name}`)}
-                    valuePropName={f.type === 'boolean' ? 'checked' : 'value'}
-                    rules={[
-                      ...(f.required ? [{ required: true, message: t('common.required') }] : []),
-                      ...(f.type === 'email' ? [{ type: 'email' }] : []),
-                      ...(f.rules || []),
-                    ]}
-                    extra={f.help ? t(f.help) : undefined}
-                  >
-                    <FieldInput field={f} form={form} disabled={editing && editing.id && f.createOnly} />
-                  </Form.Item>
+                  {isList ? (
+                    <Form.Item label={t(f.label || `f.${f.name}`)} required={!!f.required} extra={f.help ? t(f.help) : undefined}>
+                      <FieldInput field={f} form={form} disabled={editing && editing.id && f.createOnly} />
+                    </Form.Item>
+                  ) : (
+                    <Form.Item
+                      name={f.name}
+                      label={t(f.label || `f.${f.name}`)}
+                      valuePropName={f.type === 'boolean' ? 'checked' : 'value'}
+                      rules={[
+                        ...(f.required ? [{ required: true, message: t('common.required') }] : []),
+                        ...(f.type === 'email' ? [{ type: 'email' }] : []),
+                        ...(f.rules || []),
+                      ]}
+                      extra={f.help ? t(f.help) : undefined}
+                    >
+                      <FieldInput field={f} form={form} disabled={editing && editing.id && f.createOnly} />
+                    </Form.Item>
+                  )}
                 </Col>
               );
             })}
