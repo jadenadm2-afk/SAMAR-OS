@@ -86,8 +86,8 @@ export function renderValue(field, record, t, lang) {
 }
 
 /** Form input element for a field. */
-export function FieldInput({ field, form, disabled }) {
-  const common = { disabled: disabled || field.disabled, placeholder: field.placeholder };
+export function FieldInput({ field, form, disabled, ...rest }) {
+  const common = { ...rest, disabled: disabled || field.disabled, placeholder: field.placeholder };
   switch (field.type) {
     case 'textarea':
       return <Input.TextArea rows={field.rows || 3} {...common} maxLength={field.maxLength} />;

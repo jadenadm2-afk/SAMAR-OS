@@ -66,7 +66,12 @@ function buildSchemas(model, { exclude = [], overrides = {}, refine, extraFields
     if (blocked.has(name) || name.endsWith('Enc') || attr.primaryKey) return;
     let s = overrides[name] || attributeSchema(attr);
     const required = attr.allowNull === false && attr.defaultValue === undefined;
-    if (!required) s = emptyToNull(s.nullable()).optional();
+    const hasDefault = attr.allowNull === false && attr.defaultValue !== undefined;
+    if (hasDefault) {
+      s = z.preprocess((v) => (v === '' || v === null ? undefined : v), s.optional());
+    } else if (!required) {
+      s = emptyToNull(s.nullable()).optional();
+    }
     shape[name] = s;
   });
   Object.assign(shape, extraFields);

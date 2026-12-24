@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { App, Button, Card, Col, DatePicker, Descriptions, Drawer, Dropdown, Form, Input, Modal, Popconfirm, Row, Space, Table, Tooltip, Typography } from 'antd';
 import { DeleteOutlined, DownloadOutlined, EditOutlined, EyeOutlined, FileExcelOutlined, FilePdfOutlined, MoreOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -76,16 +76,28 @@ export default function ResourcePage({ config, fixedParams, embedded, title: tit
 
   /* ------------------------------ CRUD ------------------------------ */
   const openCreate = () => {
-    form.resetFields();
-    form.setFieldsValue(toFormValues(formFields, null));
-    if (fixedParams) form.setFieldsValue(Object.fromEntries(Object.entries(fixedParams).filter(([k]) => formFields.some((f) => f.name === k))));
     setEditing({});
   };
   const openEdit = (record) => {
-    form.resetFields();
-    form.setFieldsValue(toFormValues(formFields, record));
     setEditing(record);
   };
+
+  useEffect(() => {
+    if (!editing) return;
+    form.resetFields();
+    if (editing.id) {
+      form.setFieldsValue(toFormValues(formFields, editing));
+    } else {
+      const defaults = toFormValues(formFields, null);
+      if (fixedParams) {
+        Object.entries(fixedParams).forEach(([k, v]) => {
+          if (formFields.some((f) => f.name === k)) defaults[k] = v;
+        });
+      }
+      form.setFieldsValue(defaults);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
 
   const save = async () => {
     let values;
