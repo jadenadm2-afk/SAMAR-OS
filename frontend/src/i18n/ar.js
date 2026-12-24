@@ -105,7 +105,7 @@ const ar = {
     low: 'منخفضة', medium: 'متوسطة', high: 'عالية', urgent: 'عاجلة', critical: 'حرجة', todo: 'جديدة', review: 'قيد المراجعة', done: 'منجزة',
     // finance
     project: 'مشروع', income: 'إيراد', expense: 'مصروف', cash: 'نقداً', bank_transfer: 'تحويل بنكي', cheque: 'شيك', mobile_money: 'محفظة إلكترونية', paid: 'مدفوع',
-    requested: 'مطلوبة', issued: 'مصروفة', partially_settled: 'مسوّاة جزئياً', settled: 'مسوّاة', YER: 'ريال يمني', USD: 'دولار أمريكي', SAR: 'ريال سعودي', EUR: 'يورو',
+    requested: 'مطلوبة', issued: 'مصروفة', partially_settled: 'مسوّاة جزئياً', settled: 'مسوّاة', SDG: 'جنيه سوداني', UGX: 'شلن أوغندي', USD: 'دولار أمريكي', EUR: 'يورو', YER: 'ريال يمني', SAR: 'ريال سعودي',
     // procurement & inventory
     blacklisted: 'محظور', ordered: 'تم إصدار أمر شراء', sent: 'مرسل للمورد', partially_received: 'مستلم جزئياً', received: 'مستلم', invoiced: 'مفوتر',
     in: 'إدخال', out: 'إخراج', adjustment: 'تسوية جرد', new: 'جديد', good: 'جيد', fair: 'مقبول', poor: 'ضعيف', damaged: 'تالف', in_use: 'قيد الاستخدام',

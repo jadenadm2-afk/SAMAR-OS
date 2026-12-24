@@ -29,7 +29,7 @@ module.exports = {
   paymentMethod: ['cash', 'bank_transfer', 'cheque', 'mobile_money'],
   paymentStatus: ['pending', 'approved', 'paid', 'rejected', 'cancelled'],
   advanceStatus: ['requested', 'approved', 'issued', 'partially_settled', 'settled', 'rejected'],
-  currency: ['YER', 'USD', 'SAR', 'EUR'],
+  currency: ['SDG', 'UGX', 'USD', 'EUR'],
   supplierStatus: ['active', 'inactive', 'blacklisted'],
   purchaseRequestStatus: ['draft', 'submitted', 'approved', 'rejected', 'ordered', 'cancelled'],
   purchaseOrderStatus: ['draft', 'approved', 'sent', 'partially_received', 'received', 'invoiced', 'closed', 'cancelled'],

@@ -100,7 +100,7 @@ const en = {
     planning: 'Planning', pipeline: 'Pipeline', on_hold: 'On hold', not_started: 'Not started', delayed: 'Delayed', mitigated: 'Mitigated', occurred: 'Occurred',
     low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent', critical: 'Critical', todo: 'To do', review: 'In review', done: 'Done',
     project: 'Project', income: 'Income', expense: 'Expense', cash: 'Cash', bank_transfer: 'Bank transfer', cheque: 'Cheque', mobile_money: 'Mobile money', paid: 'Paid',
-    requested: 'Requested', issued: 'Issued', partially_settled: 'Partially settled', settled: 'Settled', YER: 'Yemeni Rial', USD: 'US Dollar', SAR: 'Saudi Riyal', EUR: 'Euro',
+    requested: 'Requested', issued: 'Issued', partially_settled: 'Partially settled', settled: 'Settled', SDG: 'Sudanese Pound', UGX: 'Ugandan Shilling', USD: 'US Dollar', EUR: 'Euro', YER: 'Yemeni Rial', SAR: 'Saudi Riyal',
     blacklisted: 'Blacklisted', ordered: 'Ordered', sent: 'Sent', partially_received: 'Partially received', received: 'Received', invoiced: 'Invoiced',
     in: 'Stock in', out: 'Stock out', adjustment: 'Count adjustment', new: 'New', good: 'Good', fair: 'Fair', poor: 'Poor', damaged: 'Damaged', in_use: 'In use',
     in_storage: 'In storage', under_maintenance: 'Under maintenance', lost: 'Lost', disposed: 'Disposed',
