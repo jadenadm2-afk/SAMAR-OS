@@ -17,6 +17,12 @@ const ar = {
     overdue: 'متأخر', lowStock: 'تحت حد الطلب', expiringSoon: 'تنتهي قريباً', lastUpdated: 'آخر تحديث', period: 'الفترة', generate: 'عرض التقرير',
     copy: 'نسخ', copied: 'تم النسخ', sessionExpired: 'انتهت الجلسة، يرجى تسجيل الدخول مجدداً', forbidden: 'ليست لديك صلاحية للوصول إلى هذه الصفحة',
     notFound: 'الصفحة غير موجودة', goHome: 'العودة للرئيسية', page: 'صفحة', of: 'من', records: 'سجل', install: 'تثبيت التطبيق',
+    installTitle: 'تثبيت تطبيق SAMAR OS',
+    installDesc: 'ثبّت النظام على جهازك للوصول السريع بأيقونة التطبيق المباشرة.',
+    installIosHint: 'لتثبيت النظام على iPhone/iPad: اضغط على زر المشاركة (⬆️) ثم اختر «إضافة إلى الشاشة الرئيسية».',
+    installNow: 'تثبيت الآن',
+    later: 'لاحقاً',
+    installedSuccess: 'تم تثبيت تطبيق SAMAR OS بنجاح',
   },
   auth: {
     login: 'تسجيل الدخول', logout: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', welcome: 'مرحباً بك في SAMAR OS',

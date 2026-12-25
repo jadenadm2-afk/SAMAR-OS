@@ -17,6 +17,12 @@ const en = {
     overdue: 'Overdue', lowStock: 'Below reorder level', expiringSoon: 'Expiring soon', lastUpdated: 'Last updated', period: 'Period', generate: 'Run report',
     copy: 'Copy', copied: 'Copied', sessionExpired: 'Your session has expired, please sign in again', forbidden: 'You do not have permission to access this page',
     notFound: 'Page not found', goHome: 'Back to dashboard', page: 'Page', of: 'of', records: 'records', install: 'Install app',
+    installTitle: 'Install SAMAR OS App',
+    installDesc: 'Install the system on your device for quick access with the app icon.',
+    installIosHint: 'To install on iPhone/iPad: tap Share (⬆️) then choose "Add to Home Screen".',
+    installNow: 'Install now',
+    later: 'Later',
+    installedSuccess: 'SAMAR OS installed successfully',
   },
   auth: {
     login: 'Sign in', logout: 'Sign out', email: 'Email', password: 'Password', welcome: 'Welcome to SAMAR OS',
