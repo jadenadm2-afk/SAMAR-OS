@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { App, Button, Card, Col, Drawer, Form, Input, Modal, Popconfirm, Row, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd';
 import { DeleteOutlined, EditOutlined, KeyOutlined, LockOutlined, PlusOutlined, ReloadOutlined, UnlockOutlined } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,18 +33,30 @@ export default function UsersPage() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ['/users'] });
 
   const openCreate = () => {
-    form.resetFields();
-    form.setFieldsValue({ locale: 'ar', isActive: true, mustChangePassword: true });
     setEditing({});
   };
   const openEdit = (u) => {
-    form.resetFields();
-    form.setFieldsValue({ ...u, roleIds: (u.roles || []).map((r) => r.id) });
     setEditing(u);
   };
 
+  useEffect(() => {
+    if (!editing) return;
+    form.resetFields();
+    if (editing.id) {
+      form.setFieldsValue({ ...editing, roleIds: (editing.roles || []).map((r) => r.id) });
+    } else {
+      form.setFieldsValue({ locale: 'ar', isActive: true, mustChangePassword: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
+
   const save = async () => {
-    const values = await form.validateFields();
+    let values;
+    try {
+      values = await form.validateFields();
+    } catch {
+      return;
+    }
     setSaving(true);
     try {
       if (editing.id) {
