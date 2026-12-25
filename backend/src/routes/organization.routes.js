@@ -38,7 +38,7 @@ router.use(
     name: 'Office',
     model: db.Office,
     module: 'organization',
-    searchFields: ['nameAr', 'nameEn', 'code', 'city'],
+    searchFields: ['nameAr', 'nameEn', 'code', 'city', 'governorate'],
     filterFields: ['type', 'governorate', 'isActive'],
     include: [ref(db.User, 'manager', USR)],
     defaultOrder: [['nameAr', 'ASC']],

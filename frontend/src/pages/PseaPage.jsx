@@ -100,7 +100,7 @@ export function PseaComplaintsPage() {
             <Col span={12}><Form.Item name="channel" label={t('f.channel')}><EnumSelect enumKey="complaintChannel" allowClear={false} /></Form.Item></Col>
             <Col span={12}><Form.Item name="category" label={t('f.category')}><EnumSelect enumKey="complaintCategory" allowClear={false} /></Form.Item></Col>
             <Col span={12}><Form.Item name="sensitivity" label={t('f.sensitivity')}><EnumSelect enumKey="complaintSensitivity" allowClear={false} /></Form.Item></Col>
-            <Col span={12}><Form.Item name="governorate" label={t('f.governorate')}><EnumSelect enumKey="governorate" /></Form.Item></Col>
+            <Col span={12}><Form.Item name="governorate" label={t('f.governorate')}><Input maxLength={60} /></Form.Item></Col>
             <Col span={12}><Form.Item name="isAnonymous" label={t('f.isAnonymous')} valuePropName="checked"><Switch /></Form.Item></Col>
             <Col span={12}><Form.Item name="complainantName" label={t('f.complainantName')}><Input /></Form.Item></Col>
             <Col span={12}><Form.Item name="complainantContact" label={t('f.complainantContact')}><Input /></Form.Item></Col>

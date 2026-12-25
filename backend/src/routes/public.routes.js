@@ -35,7 +35,7 @@ router.get('/public/meta', (req, res) => {
 const publicComplaintSchema = z.object({
   category: z.enum(enums.complaintCategory),
   description: z.string().trim().min(10).max(10000),
-  governorate: z.enum(enums.governorate).optional().nullable(),
+  governorate: z.string().trim().max(60).optional().nullable(),
   isAnonymous: z.boolean().default(true),
   name: z.string().trim().max(200).optional().nullable(),
   contact: z.string().trim().max(200).optional().nullable(),

@@ -80,7 +80,7 @@ export default function PublicComplaintPage() {
                     <Select options={meta.complaintCategory.map((v) => ({ value: v, label: tEnum(t, v) }))} />
                   </Form.Item>
                   <Form.Item name="governorate" label={t('f.governorate')}>
-                    <Select allowClear showSearch optionFilterProp="label" options={meta.governorate.map((v) => ({ value: v, label: tEnum(t, v) }))} />
+                    <Input maxLength={60} />
                   </Form.Item>
                   <Form.Item name="description" label={t('f.description')} rules={[{ required: true, min: 10 }]}>
                     <Input.TextArea rows={5} />

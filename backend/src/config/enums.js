@@ -65,10 +65,6 @@ module.exports = {
   meetingStatus: ['scheduled', 'held', 'postponed', 'cancelled'],
   decisionType: ['decision', 'recommendation'],
   decisionStatus: ['pending', 'in_progress', 'implemented', 'cancelled'],
-  governorate: [
-    'amanat_al_asimah', 'sanaa', 'aden', 'taiz', 'hodeidah', 'ibb', 'dhamar', 'hadramaut', 'marib', 'lahj', 'abyan',
-    'shabwah', 'al_mahrah', 'socotra', 'al_bayda', 'al_jawf', 'saada', 'hajjah', 'amran', 'al_mahwit', 'raymah',
-    'al_dhale',
-  ],
+  governorate: [],
   sector: ['environment', 'water_sanitation', 'food_security', 'livelihoods', 'agriculture', 'climate', 'education', 'health', 'protection', 'shelter', 'other'],
 };
