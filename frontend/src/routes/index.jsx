@@ -13,6 +13,9 @@ import DocumentsPage from '../pages/DocumentsPage';
 import ReportsPage from '../pages/ReportsPage';
 import AuditLogsPage from '../pages/AuditLogsPage';
 import ProfilePage from '../pages/ProfilePage';
+import OrgChartPage from '../pages/OrgChartPage';
+import ApprovalsPage from '../pages/ApprovalsPage';
+import ApprovalWorkflowsPage from '../pages/ApprovalWorkflowsPage';
 import SelfServicePage from '../pages/SelfServicePage';
 import PublicComplaintPage from '../pages/PublicComplaintPage';
 import { PseaCasesPage, PseaComplaintsPage, PseaStatsPage } from '../pages/PseaPage';
@@ -62,6 +65,9 @@ export default function AppRoutes() {
         <Route path="self-service" element={<Guard perm="selfservice:view"><SelfServicePage /></Guard>} />
 
         {/* Organization */}
+        <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="admin/approval-workflows" element={<Guard perm="approvals:update"><ApprovalWorkflowsPage /></Guard>} />
+        <Route path="org-chart" element={<Guard perm="organization:view"><OrgChartPage /></Guard>} />
         <Route path="admin/org-units" element={<Res id="orgUnits" />} />
         <Route path="admin/departments" element={<Res id="departments" />} />
         <Route path="admin/offices" element={<Res id="offices" />} />

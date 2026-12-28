@@ -29,6 +29,7 @@ async function start() {
   await db.sequelize.authenticate();
   // Make sure newly added permissions exist after each deployment (never alters role grants).
   await syncPermissions();
+  await require('./services/approval.service').ensureDefaultWorkflows();
   await bootstrapAdminIfNeeded();
   const app = createApp();
   const server = app.listen(config.port, () => {

@@ -21,6 +21,7 @@ const rolesRoutes = require('./roles.routes');
 const selfRoutes = require('./self.routes');
 const system = require('./system.routes');
 const reports = require('./reports.routes');
+const approvalsRoutes = require('./approvals.routes');
 
 const router = express.Router();
 
@@ -48,6 +49,7 @@ router.use('/reports', reports.reportsRouter);
 router.use('/users', usersRoutes);
 router.use('/roles', rolesRoutes);
 router.use('/organization', organizationRoutes);
+router.use('/approvals', approvalsRoutes);
 router.use('/hr', hrRoutes);
 router.use('/self', selfRoutes);
 router.use('/programs', programs.programsRouter);

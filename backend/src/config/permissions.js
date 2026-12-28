@@ -29,6 +29,7 @@ const MODULES = {
   meetings: { ar: 'الاجتماعات والقرارات', en: 'Meetings & Decisions', actions: [...STANDARD] },
   tasks: { ar: 'المهام', en: 'Tasks', actions: [...STANDARD] },
   reports: { ar: 'التقارير', en: 'Reports', actions: ['view', 'export', 'psea_stats'] },
+  approvals: { ar: 'محرك الموافقات', en: 'Approval Workflows', actions: ['view', 'update'] },
   audit: { ar: 'سجل التدقيق', en: 'Audit Logs', actions: ['view', 'export'] },
 };
 
@@ -94,7 +95,7 @@ const DEFAULT_ROLES = [
     permissions: expand([
       'dashboard:view', 'users:view,update', 'roles:view', 'organization:*', 'hr:*', 'payroll:view',
       'programs:*', 'finance:*', 'procurement:*', 'inventory:*', 'partners:*', 'documents:*', 'meal:*',
-      'meetings:*', 'tasks:*', 'reports:*', 'audit:view', 'psea:manage_access',
+      'meetings:*', 'tasks:*', 'reports:*', 'audit:view', 'psea:manage_access', 'approvals:*',
     ]),
   },
   {
@@ -200,7 +201,7 @@ const DEFAULT_ROLES = [
     dataScope: 'all',
     clearanceLevel: 1,
     // Deliberately NO psea:* and NO payroll:* (SRD §4).
-    permissions: expand(['dashboard:view', 'users:*', 'roles:*', 'organization:*', 'audit:*']),
+    permissions: expand(['dashboard:view', 'users:*', 'roles:*', 'organization:*', 'audit:*', 'approvals:update']),
   },
 ];
 

@@ -13,6 +13,10 @@ module.exports = (sequelize, DataTypes) => {
       nameEn: h.reqStr(150),
       type: h.en('orgUnitType', 'unit'),
       parentId: h.fk(),
+      managerEmployeeId: h.fk(),
+      officeId: h.fk(),
+      sortOrder: h.int(0),
+      isActive: h.bool(true),
       description: h.text(),
     },
     { tableName: 'OrganizationUnits', paranoid: true }
@@ -55,6 +59,8 @@ module.exports = (sequelize, DataTypes) => {
     OrganizationUnit.belongsTo(m.OrganizationUnit, { foreignKey: 'parentId', as: 'parent' });
     OrganizationUnit.hasMany(m.OrganizationUnit, { foreignKey: 'parentId', as: 'children' });
     OrganizationUnit.hasMany(m.Department, { foreignKey: 'organizationUnitId', as: 'departments' });
+    OrganizationUnit.belongsTo(m.Employee, { foreignKey: 'managerEmployeeId', as: 'managerEmployee', constraints: false });
+    OrganizationUnit.belongsTo(m.Office, { foreignKey: 'officeId', as: 'office', constraints: false });
   };
   Department.associate = (m) => {
     Department.belongsTo(m.OrganizationUnit, { foreignKey: 'organizationUnitId', as: 'organizationUnit' });

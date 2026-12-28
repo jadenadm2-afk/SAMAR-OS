@@ -11,10 +11,11 @@ const { MODULES, ACTION_LABELS, DEFAULT_ROLES, PSEA_PERMISSION_PREFIX } = requir
  */
 async function syncPermissions({ resetSystemRoles = false, transaction } = {}) {
   const byKey = {};
+  const createdKeys = new Set();
   for (const [mod, def] of Object.entries(MODULES)) {
     for (const action of def.actions) {
       const key = `${mod}:${action}`;
-      const [perm] = await db.Permission.findOrCreate({
+      const [perm, permCreated] = await db.Permission.findOrCreate({
         where: { key },
         defaults: {
           key,
@@ -26,6 +27,7 @@ async function syncPermissions({ resetSystemRoles = false, transaction } = {}) {
         transaction,
       });
       byKey[key] = perm;
+      if (permCreated) createdKeys.add(key);
     }
   }
 
@@ -42,6 +44,11 @@ async function syncPermissions({ resetSystemRoles = false, transaction } = {}) {
       },
       transaction,
     });
+    if (!created && !resetSystemRoles && createdKeys.size) {
+      // Newly introduced permissions are granted to the default roles that define them (existing grants untouched).
+      const fresh = roleDef.permissions.filter((k) => createdKeys.has(k)).map((k) => byKey[k]);
+      if (fresh.length) await role.addPermissions(fresh, { transaction });
+    }
     if (created || resetSystemRoles) {
       await role.setPermissions(
         roleDef.permissions.map((k) => byKey[k]),

@@ -36,6 +36,12 @@ router.use(
     scope: { office: 'officeId', department: 'departmentId', own: ['userId'] },
     sensitive: { 'payroll:view': PAYROLL_FIELDS },
     sensitiveWrite: { 'payroll:update': PAYROLL_FIELDS },
+    readOnly: ['photoPath', 'photoMime', 'photoUpdatedAt'],
+    transform: (json) => {
+      json.hasPhoto = !!json.photoPath;
+      delete json.photoPath;
+      return json;
+    },
     include: [
       ref(db.Department, 'department', NAMED),
       ref(db.Office, 'office', OFF),

@@ -178,3 +178,61 @@ body,
     inset: 0;
   }
 }
+
+/* ================= Interactive organization chart ================= */
+.oc-wrap { overflow: auto; background: #fff; border: 1px solid #e0e8dc; border-radius: 10px; padding: 24px; min-height: 420px; max-height: calc(100vh - 260px); cursor: grab; }
+.oc-wrap:active { cursor: grabbing; }
+.oc-tree { display: inline-block; min-width: 100%; }
+.oc-tree ul { list-style: none; margin: 0; padding: 0; position: relative; }
+.oc-tree li { position: relative; }
+:root { --oc-line: #9db894; }
+
+/* vertical (top-down) */
+.oc-v > ul { display: flex; justify-content: center; }
+.oc-v ul { display: flex; justify-content: center; padding-top: 22px; }
+.oc-v > ul { padding-top: 0; }
+.oc-v li { display: flex; flex-direction: column; align-items: center; padding: 22px 8px 0; }
+.oc-v > ul > li { padding-top: 0; }
+.oc-v li::before, .oc-v li::after { content: ''; position: absolute; top: 0; width: 50%; height: 22px; border-top: 2px solid var(--oc-line); }
+.oc-v li::before { right: 50%; }
+.oc-v li::after { left: 50%; border-left: 2px solid var(--oc-line); }
+.oc-v > ul > li::before, .oc-v > ul > li::after { display: none; }
+.oc-v li:only-child::before, .oc-v li:only-child::after { display: none; }
+.oc-v li:only-child { padding-top: 22px; }
+.oc-v li:first-child::before, .oc-v li:last-child::after { border-top: 0; }
+.oc-v li:last-child::before { border-right: 2px solid var(--oc-line); border-radius: 0 8px 0 0; }
+.oc-v li:first-child::after { border-radius: 8px 0 0 0; }
+.oc-v ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--oc-line); height: 22px; }
+
+/* horizontal (side-by-side, follows reading direction) */
+.oc-h ul { display: flex; flex-direction: column; justify-content: center; }
+.oc-h ul ul { margin-inline-start: 36px; }
+.oc-h li { display: flex; flex-direction: row; align-items: center; padding: 8px 0 8px 0; padding-inline-start: 36px; }
+.oc-h > ul > li { padding-inline-start: 0; }
+.oc-h li::before { content: ''; position: absolute; top: 50%; inset-inline-start: 0; width: 36px; border-top: 2px solid var(--oc-line); }
+.oc-h li::after { content: ''; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; border-inline-start: 2px solid var(--oc-line); }
+.oc-h li:first-child::after { top: 50%; }
+.oc-h li:last-child::after { bottom: 50%; }
+.oc-h li:only-child::after { display: none; }
+.oc-h > ul > li::before, .oc-h > ul > li::after { display: none; }
+.oc-h ul ul::before { content: ''; position: absolute; top: 50%; inset-inline-start: -36px; width: 36px; border-top: 2px solid var(--oc-line); }
+.oc-h ul ul { padding: 0; }
+
+/* unit card */
+.oc-card { position: relative; width: 230px; background: #fff; border: 1px solid #cfdcc8; border-radius: 10px; box-shadow: 0 2px 6px rgba(30,86,49,.12); overflow: visible; text-align: start; flex: none; }
+.oc-card:hover { box-shadow: 0 4px 14px rgba(30,86,49,.25); }
+.oc-hit { outline: 3px solid #e3a92b; box-shadow: 0 0 0 5px rgba(227,169,43,.25); }
+.oc-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 10px; color: #fff; border-radius: 9px 9px 0 0; cursor: pointer; }
+.oc-card-title { font-weight: 700; font-size: 13px; line-height: 1.3; }
+.oc-card-body { padding: 10px; cursor: pointer; }
+.oc-mgr { display: flex; align-items: center; gap: 8px; }
+.oc-mgr-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.oc-mgr-title { font-size: 11px; color: #6b7d66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.oc-vacant { font-size: 12px; color: #a0a89c; font-style: italic; }
+.oc-meta { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 11px; color: #6b7d66; }
+.oc-faces { display: flex; align-items: center; margin-top: 8px; padding-inline-start: 6px; }
+.oc-more { margin-inline-start: 6px; font-size: 11px; color: #6b7d66; }
+.oc-toggle { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; border: 2px solid var(--oc-line); background: #fff; color: #1e5631; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 2; line-height: 1; }
+.oc-toggle:hover { background: #1e5631; color: #fff; }
+.oc-h .oc-toggle { bottom: auto; top: 50%; left: auto; inset-inline-end: -13px; transform: translateY(-50%); }
+.oc-v li > ul { margin-top: 12px; }

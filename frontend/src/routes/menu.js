@@ -1,7 +1,7 @@
 import {
   DashboardOutlined, TeamOutlined, ProjectOutlined, DollarOutlined, ShoppingCartOutlined, InboxOutlined, GlobalOutlined,
   FolderOpenOutlined, LineChartOutlined, SafetyOutlined, CalendarOutlined, CheckSquareOutlined, BarChartOutlined,
-  SettingOutlined, UserOutlined,
+  SettingOutlined, UserOutlined, ApartmentOutlined, AuditOutlined,
 } from '@ant-design/icons';
 
 /**
@@ -11,6 +11,8 @@ import {
 export const MENU = [
   { key: '/', label: 'menu.dashboard', icon: DashboardOutlined, perm: 'dashboard:view' },
   { key: '/self-service', label: 'menu.selfService', icon: UserOutlined, perm: 'selfservice:view' },
+  { key: '/org-chart', label: 'menu.orgChart', icon: ApartmentOutlined, perm: 'organization:view' },
+  { key: '/approvals', label: 'menu.approvalsInbox', icon: AuditOutlined },
   { key: '/tasks', label: 'menu.tasks', icon: CheckSquareOutlined, perm: 'tasks:view' },
   {
     key: 'programs', label: 'menu.programs', icon: ProjectOutlined,
@@ -104,6 +106,7 @@ export const MENU = [
       { key: '/admin/departments', label: 'menu.departments', perm: 'organization:view' },
       { key: '/admin/offices', label: 'menu.offices', perm: 'organization:view' },
       { key: '/admin/audit', label: 'menu.audit', perm: 'audit:view' },
+      { key: '/admin/approval-workflows', label: 'menu.approvalWorkflows', perm: 'approvals:update' },
     ],
   },
 ];
