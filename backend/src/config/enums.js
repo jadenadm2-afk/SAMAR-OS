@@ -3,7 +3,7 @@
 module.exports = {
   dataScope: ['all', 'office', 'department', 'own'],
   locale: ['ar', 'en'],
-  orgUnitType: ['board', 'executive', 'directorate', 'unit'],
+  orgUnitType: ['general_assembly', 'board', 'executive', 'directorate', 'unit'],
   officeType: ['headquarters', 'branch', 'field_office'],
   gender: ['male', 'female'],
   maritalStatus: ['single', 'married', 'divorced', 'widowed'],

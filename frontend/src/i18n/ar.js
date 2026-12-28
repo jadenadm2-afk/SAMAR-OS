@@ -100,7 +100,7 @@ const ar = {
     other: 'أخرى', void: 'ملغاة (عكسية)', open: 'مفتوح',
     // scope & org
     all: 'كل المنظمة', office: 'المكتب/الفرع', department: 'الإدارة', own: 'سجلاته فقط', ar: 'العربية', en: 'English',
-    board: 'مجلس الإدارة', executive: 'الإدارة التنفيذية', directorate: 'إدارة عامة', unit: 'وحدة', headquarters: 'المقر الرئيسي', branch: 'فرع', field_office: 'مكتب ميداني',
+    board: 'مجلس الإدارة', general_assembly: 'الجمعية العمومية', executive: 'الإدارة التنفيذية', directorate: 'إدارة عامة', unit: 'وحدة', headquarters: 'المقر الرئيسي', branch: 'فرع', field_office: 'مكتب ميداني',
     // hr
     male: 'ذكر', female: 'أنثى', single: 'أعزب/عزباء', married: 'متزوج/ة', divorced: 'مطلق/ة', widowed: 'أرمل/ة', on_leave: 'في إجازة', suspended: 'موقوف',
     permanent: 'دائم', fixed_term: 'محدد المدة', consultancy: 'استشاري', volunteer: 'تطوعي', daily: 'باليومية', annual: 'سنوية', sick: 'مرضية', maternity: 'أمومة',
@@ -170,6 +170,7 @@ const ar = {
     expand: 'توسيع', collapse: 'طي', expandAll: 'توسيع الكل', collapseAll: 'طي الكل', printPdf: 'طباعة / PDF',
     units: 'الوحدات', employees: 'الموظفون', unassigned: 'غير مسندين لوحدة', empty: 'لا توجد وحدات تنظيمية بعد',
     manager: 'المدير', vacantManager: 'المدير غير محدد', employeesCount: '{{n}} موظف', team: 'الفريق', noEmployees: 'لا يوجد موظفون',
+    modeStructure: 'الهيكل التنظيمي', modeTree: 'عرض شجري', addUnit: 'إضافة وحدة', editUnit: 'تعديل الوحدة', code: 'الرمز', unitType: 'نوع الوحدة', sortOrder: 'الترتيب', active: 'نشطة', parent: 'الوحدة الأم', office: 'المكتب/الفرع', description: 'الوصف', noItems: 'لا توجد عناصر', bootstrap: 'إنشاء الهيكل القياسي لمنظمة ثمر',
     photo: 'الصورة', photoTitle: 'الصورة الشخصية', choosePhoto: 'اختيار صورة', removePhoto: 'حذف الصورة',
     zoom: 'تكبير', moveX: 'تحريك أفقي', moveY: 'تحريك رأسي', photoSaved: 'تم حفظ الصورة', photoRemoved: 'تم حذف الصورة',
     photoType: 'الأنواع المسموحة: JPEG وPNG وWebP', photoSize: 'حجم الصورة كبير جداً (الحد 8 ميغابايت)',

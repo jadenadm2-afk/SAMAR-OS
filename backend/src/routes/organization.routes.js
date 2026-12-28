@@ -149,7 +149,7 @@ router.get('/chart', requirePermission('organization:view'), async (req, res) =>
         u.id,
         {
           id: u.id, code: u.code, nameAr: u.nameAr, nameEn: u.nameEn, type: u.type,
-          parentId: u.parentId, description: u.description, isActive: u.isActive,
+          parentId: u.parentId, description: u.description, isActive: u.isActive, sortOrder: u.sortOrder,
           office: u.officeId ? officeMap.get(u.officeId) || null : null,
           manager: mgr ? toEmp(mgr) : null,
           employees: members,
@@ -170,10 +170,28 @@ router.get('/chart', requirePermission('organization:view'), async (req, res) =>
   };
   roots.forEach(total);
 
+  // Offices & branches with their manager's photo (manager is a User; photos live on Employee).
+  const allOffices = await db.Office.findAll({ where: { isActive: true }, order: [['nameAr', 'ASC']], raw: true });
+  const mgrUserIds = allOffices.map((o) => o.managerId).filter(Boolean);
+  const [mgrEmps, officeCounts] = await Promise.all([
+    mgrUserIds.length ? db.Employee.findAll({ where: { userId: mgrUserIds }, attributes: CHART_EMP.concat(['userId']), raw: true }) : [],
+    db.Employee.count({ where: { status: { [Op.ne]: 'terminated' } }, group: ['officeId'] }),
+  ]);
+  const mgrByUser = new Map(mgrEmps.map((e) => [e.userId, e]));
+  const countByOffice = new Map(officeCounts.map((c) => [c.officeId, c.count]));
+  const officeList = allOffices
+    .filter((o) => !officeId || o.id === officeId)
+    .map((o) => ({
+      id: o.id, code: o.code, nameAr: o.nameAr, nameEn: o.nameEn, type: o.type, city: o.city, governorate: o.governorate,
+      manager: o.managerId && mgrByUser.get(o.managerId) ? toEmp(mgrByUser.get(o.managerId)) : null,
+      employeesCount: countByOffice.get(o.id) || 0,
+    }));
+
   res.json({
     roots,
     unassigned,
-    stats: { units: units.length, employees: employees.length, unassigned: unassigned.length },
+    offices: officeList,
+    stats: { units: units.length, employees: employees.length, unassigned: unassigned.length, offices: officeList.length },
   });
 });
 
@@ -264,6 +282,41 @@ router.patch('/employees/:id/unit', requirePermission('organization:update'), as
   await emp.update({ organizationUnitId: unitId || null });
   await audit.log(req, 'unit_assign', 'Employee', emp.id, { organizationUnitId: { from: before, to: unitId || null } });
   res.json({ ok: true });
+});
+
+/**
+ * Create the standard SAMAR structure (General Assembly → Board → Executive Director →
+ * central departments + affiliated units). Only allowed while no units exist.
+ */
+router.post('/structure/bootstrap', requirePermission('organization:create'), async (req, res) => {
+  if (await db.OrganizationUnit.count()) throw badRequest('The organizational structure is not empty');
+  const DEPTS = [
+    ['PRG', 'إدارة البرامج والمشاريع', 'Programs & Projects Management'],
+    ['FIN', 'الإدارة المالية', 'Finance Management'],
+    ['HRA', 'إدارة الموارد البشرية والإدارية', 'Human Resources & Administration'],
+    ['PRT', 'إدارة الشراكات والاتصال', 'Partnerships & Communication'],
+    ['MEL', 'إدارة المتابعة والتقييم (MEAL)', 'Monitoring, Evaluation & Learning (MEAL)'],
+    ['PRC', 'إدارة المشتريات والخدمات اللوجستية', 'Procurement & Logistics'],
+    ['PSE', 'إدارة الحماية والمساءلة', 'Safeguarding & Accountability (PSEA)'],
+    ['ITD', 'إدارة تقنية المعلومات', 'Information Technology (IT)'],
+  ];
+  const UNITS = [
+    ['ENV', 'وحدة البيئة والتكيف المناخي', 'Environment & Climate Unit'],
+    ['WSH', 'وحدة المياه والإصحاح (WASH)', 'WASH Unit'],
+    ['CDU', 'وحدة تنمية المجتمعات', 'Community Development Unit'],
+    ['SIU', 'وحدة الاستدامة والابتكار', 'Sustainability & Innovation Unit'],
+    ['KCB', 'وحدة المعرفة وبناء القدرات', 'Knowledge & Capacity Building Unit'],
+  ];
+  await db.sequelize.transaction(async (t) => {
+    const mk = (data) => db.OrganizationUnit.create(data, { transaction: t });
+    const ga = await mk({ code: 'GA', nameAr: 'الجمعية العمومية', nameEn: 'General Assembly', type: 'general_assembly', sortOrder: 1 });
+    const board = await mk({ code: 'BOD', nameAr: 'مجلس الإدارة', nameEn: 'Board of Directors', type: 'board', parentId: ga.id, sortOrder: 2 });
+    const exec = await mk({ code: 'ED', nameAr: 'المدير التنفيذي', nameEn: 'Executive Director', type: 'executive', parentId: board.id, sortOrder: 3 });
+    for (const [i, [code, ar, en]] of DEPTS.entries()) await mk({ code, nameAr: ar, nameEn: en, type: 'directorate', parentId: exec.id, sortOrder: 10 + i });
+    for (const [i, [code, ar, en]] of UNITS.entries()) await mk({ code, nameAr: ar, nameEn: en, type: 'unit', parentId: exec.id, sortOrder: 30 + i });
+  });
+  await audit.log(req, 'bootstrap', 'OrganizationUnit', null, {});
+  res.status(201).json({ success: true });
 });
 
 module.exports = router;

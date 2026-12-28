@@ -2,15 +2,17 @@ import { useMemo, useRef, useState } from 'react';
 import { Alert, Button, Card, Drawer, Empty, Input, List, Segmented, Space, Spin, Tag, Tooltip, Typography, message } from 'antd';
 import {
   CameraOutlined, DownloadOutlined, MinusOutlined, PlusOutlined, PrinterOutlined, ExpandAltOutlined, ShrinkOutlined,
-  ApartmentOutlined, ColumnWidthOutlined, ReloadOutlined,
+  ApartmentOutlined, ColumnWidthOutlined, ReloadOutlined, EditOutlined,
 } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import PageHeader from '../components/PageHeader';
 import LookupSelect from '../components/LookupSelect';
 import { EmployeePhoto, PhotoUploadModal } from '../components/EmployeePhoto';
+import StructureView from '../components/StructureView';
+import UnitFormModal from '../components/UnitFormModal';
 
 const TYPE_COLOR = { board: '#7a4b00', executive: '#1e5631', directorate: '#2f6f3e', unit: '#4e8b3a' };
 
@@ -108,6 +110,14 @@ export default function OrgChartPage() {
   const [collapsed, setCollapsed] = useState(null); // null => default (depth >= 2 collapsed)
   const [unit, setUnit] = useState(null);
   const [photoFor, setPhotoFor] = useState(null);
+  const [mode, setMode] = useState('structure');
+  const [selectedId, setSelectedId] = useState(null);
+  const [unitModal, setUnitModal] = useState(null); // { unit?, defaults? }
+  const [expandedItems, setExpandedItems] = useState(new Set());
+  const [collapsedTop, setCollapsedTop] = useState(null);
+  const [collapsedCols, setCollapsedCols] = useState(new Set());
+  const [officeNode, setOfficeNode] = useState(null);
+  const qc = useQueryClient();
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const wrapRef = useRef(null);
@@ -192,6 +202,27 @@ export default function OrgChartPage() {
 
   const ctx = { collapsed: collapsedSet, ancestors, hits, lang, onOpen: setUnit, onToggle: toggle };
   const canEditPhoto = can(['hr:update']);
+  const canEditOrg = can('organization:update');
+  const canAddOrg = can('organization:create');
+  const toggleItem = (id) => setExpandedItems((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleCol = (k) => setCollapsedCols((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const openNode = (n) => { setSelectedId(n.id); setUnit(n); };
+  const openOffice = (o) => setUnit({ id: `office-${o.id}`, nameAr: o.nameAr, nameEn: o.nameEn, type: 'office', code: o.code, manager: o.manager, employees: [], children: [], office: null, description: [o.city, o.governorate].filter(Boolean).join(' - ') });
+  const expandAllStructure = () => {
+    if (!root) return;
+    setExpandedItems(new Set(allIds(root)));
+    setCollapsedCols(new Set());
+    setCollapsedTop(null);
+  };
+  const collapseAllStructure = () => { setExpandedItems(new Set()); setCollapsedCols(new Set(['d', 'o', 'a'])); };
+  const selectedNode = selectedId && root ? findNode(selectedId) : null;
+  const bootstrap = async () => {
+    try {
+      await api.post('/organization/structure/bootstrap');
+      message.success(t('common.saved'));
+      qc.invalidateQueries({ queryKey: ['org-chart'] });
+    } catch (e) { message.error((e.response && e.response.data && e.response.data.message) || t('common.error')); }
+  };
   const empName = (e) => (lang === 'en' ? e.fullNameEn || e.fullNameAr : e.fullNameAr);
 
   const EmpRow = ({ e, isManager }) => (
@@ -200,7 +231,7 @@ export default function OrgChartPage() {
       <List.Item.Meta
         avatar={<EmployeePhoto employee={e} size={48} />}
         title={<>{empName(e)} {isManager && <Tag color="gold">{t('orgchart.manager')}</Tag>}</>}
-        description={<>{e.jobTitle}{e.employeeNumber ? ` Â· ${e.employeeNumber}` : ''}</>}
+        description={<>{e.jobTitle}{e.employeeNumber ? ` - ${e.employeeNumber}` : ''}</>}
       />
     </List.Item>
   );
@@ -212,17 +243,21 @@ export default function OrgChartPage() {
 
       <Card size="small" style={{ marginBottom: 12 }}>
         <Space wrap>
-          <Input.Search allowClear style={{ width: 260 }} placeholder={t('orgchart.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          {canAddOrg && <Button type="primary" icon={<PlusOutlined />} onClick={() => setUnitModal({ defaults: selectedNode ? { parentId: selectedNode.id } : {} })}>{t('orgchart.addUnit')}</Button>}
+          {canEditOrg && <Button icon={<EditOutlined />} disabled={!selectedNode || selectedNode.id === '__root'} onClick={() => setUnitModal({ unit: selectedNode })}>{t('common.edit')}</Button>}          <Input.Search allowClear style={{ width: 260 }} placeholder={t('orgchart.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
           <div style={{ width: 220 }}><LookupSelect resource="offices" value={officeId} onChange={setOfficeId} placeholder={t('orgchart.allOffices')} /></div>
-          <Segmented value={layout} onChange={setLayout}
-            options={[{ value: 'v', icon: <ApartmentOutlined />, label: t('orgchart.vertical') }, { value: 'h', icon: <ColumnWidthOutlined />, label: t('orgchart.horizontal') }]} />
-          <Tooltip title={t('orgchart.expandAll')}><Button icon={<ExpandAltOutlined />} onClick={() => setCollapsed(new Set())} /></Tooltip>
-          <Tooltip title={t('orgchart.collapseAll')}><Button icon={<ShrinkOutlined />} onClick={() => root && setCollapsed(new Set(allIds(root).filter((id) => id !== root.id)))} /></Tooltip>
+          <Segmented value={mode} onChange={setMode}
+            options={[{ value: 'structure', label: t('orgchart.modeStructure') }, { value: 'tree', label: t('orgchart.modeTree') }]} />
+          {mode === 'tree' && <Segmented value={layout} onChange={setLayout}
+            options={[{ value: 'v', icon: <ApartmentOutlined />, label: t('orgchart.vertical') }, { value: 'h', icon: <ColumnWidthOutlined />, label: t('orgchart.horizontal') }]} />}
+          <Tooltip title={t('orgchart.expandAll')}><Button icon={<ExpandAltOutlined />} onClick={() => (mode === 'tree' ? setCollapsed(new Set()) : expandAllStructure())} /></Tooltip>
+          <Tooltip title={t('orgchart.collapseAll')}><Button icon={<ShrinkOutlined />} onClick={() => (mode === 'tree' ? root && setCollapsed(new Set(allIds(root).filter((id) => id !== root.id))) : collapseAllStructure())} /></Tooltip>
+          {mode === 'tree' && (
           <Button.Group>
             <Button icon={<MinusOutlined />} onClick={() => setZoom((z) => Math.max(0.3, +(z - 0.1).toFixed(2)))} />
             <Button onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button>
             <Button icon={<PlusOutlined />} onClick={() => setZoom((z) => Math.min(2, +(z + 0.1).toFixed(2)))} />
-          </Button.Group>
+          </Button.Group>)}
           <Button icon={<ReloadOutlined />} loading={isFetching} onClick={() => refetch()} />
           <Button icon={<DownloadOutlined />} onClick={exportPng}>PNG</Button>
           <Button icon={<PrinterOutlined />} onClick={printChart}>{t('orgchart.printPdf')}</Button>
@@ -232,9 +267,21 @@ export default function OrgChartPage() {
       {isLoading && <div style={{ textAlign: 'center', padding: 60 }}><Spin size="large" /></div>}
       {isError && <Alert type="error" message={t('common.error')} />}
       {data && !root && <Empty />}
-      {data && data.roots.length === 0 && <Empty description={t('orgchart.empty')} />}
+      {data && data.roots.length === 0 && (
+        <Card><Empty description={t('orgchart.empty')}>
+          {canAddOrg && <Space><Button type="primary" onClick={bootstrap}>{t('orgchart.bootstrap')}</Button><Button onClick={() => setUnitModal({})}>{t('orgchart.addUnit')}</Button></Space>}
+        </Empty></Card>
+      )}
 
-      {root && data.roots.length > 0 && (
+      {root && data.roots.length > 0 && mode === 'structure' && (
+        <div className="ds-canvas" ref={canvasRef}>
+          <StructureView data={data} lang={lang} expanded={expandedItems} toggle={toggleItem} collapsedTop={collapsedTop}
+            toggleTop={(id) => setCollapsedTop((c) => (c === id ? null : id))} collapsedCols={collapsedCols} toggleCol={toggleCol}
+            onOpen={openNode} onOpenOffice={openOffice} selectedId={selectedId} />
+        </div>
+      )}
+
+      {root && data.roots.length > 0 && mode === 'tree' && (
         <div className="oc-wrap" ref={wrapRef} onWheel={onWheel} onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={endDrag} onMouseLeave={endDrag}>
           <div className={`oc-tree ${layout === 'h' ? 'oc-h' : 'oc-v'}`} ref={canvasRef}
             style={{ transform: `scale(${zoom})`, transformOrigin: layout === 'h' ? 'top start' : 'top center' }}>
@@ -246,7 +293,8 @@ export default function OrgChartPage() {
       {data && data.unassigned.length > 0 && (
         <Card size="small" style={{ marginTop: 12 }} title={`${t('orgchart.unassigned')} (${data.unassigned.length})`}>
           <Space wrap>
-            {data.unassigned.map((e) => (
+          {canAddOrg && <Button type="primary" icon={<PlusOutlined />} onClick={() => setUnitModal({ defaults: selectedNode ? { parentId: selectedNode.id } : {} })}>{t('orgchart.addUnit')}</Button>}
+          {canEditOrg && <Button icon={<EditOutlined />} disabled={!selectedNode || selectedNode.id === '__root'} onClick={() => setUnitModal({ unit: selectedNode })}>{t('common.edit')}</Button>}            {data.unassigned.map((e) => (
               <Tag key={e.id} style={{ padding: 4, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: canEditPhoto ? 'pointer' : 'default' }}
                 onClick={() => canEditPhoto && setPhotoFor(e)}>
                 <EmployeePhoto employee={e} size={22} /> {empName(e)}
@@ -259,6 +307,9 @@ export default function OrgChartPage() {
       <Drawer open={!!openUnit} onClose={() => setUnit(null)} width={440} title={openUnit && (lang === 'en' ? openUnit.nameEn : openUnit.nameAr)}>
         {openUnit && (
           <>
+            {canEditOrg && openUnit.type !== 'office' && openUnit.id !== '__root' && (
+              <Button icon={<EditOutlined />} style={{ marginBottom: 12 }} onClick={() => { setUnitModal({ unit: openUnit }); setUnit(null); }}>{t('common.edit')}</Button>
+            )}
             {openUnit.description && <Typography.Paragraph type="secondary">{openUnit.description}</Typography.Paragraph>}
             <Space wrap style={{ marginBottom: 8 }}>
               {openUnit.code && <Tag>{openUnit.code}</Tag>}
@@ -276,6 +327,8 @@ export default function OrgChartPage() {
       </Drawer>
 
       <PhotoUploadModal employee={photoFor} open={!!photoFor} onClose={() => setPhotoFor(null)} />
+      <UnitFormModal open={!!unitModal} unit={unitModal && unitModal.unit} defaults={unitModal && unitModal.defaults}
+        onClose={() => setUnitModal(null)} onPhoto={(emp) => setPhotoFor(emp)} />
     </div>
   );
 }
